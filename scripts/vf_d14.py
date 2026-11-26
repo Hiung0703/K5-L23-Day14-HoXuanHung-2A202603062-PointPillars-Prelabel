@@ -100,6 +100,24 @@ def read_frame_list(arg: str) -> list[str]:
     return [vf.frame_name(*vf.parse_frame_name(n)) for n in names]
 
 
+def all_frame_names(data: Path) -> list[str]:
+    """Return every available frame in sequence/index order for local experiments."""
+    return [vf.frame_name(seq, index)
+            for seq, stamps in sorted(vf.list_sequences(data).items())
+            for index in range(len(stamps))]
+
+
+def sequence_frame_names(data: Path, sequences: list[int]) -> list[str]:
+    """Return every frame from the requested sequence numbers."""
+    available = vf.list_sequences(data)
+    missing = [seq for seq in sequences if seq not in available]
+    if missing:
+        raise SystemExit(f"Không thấy sequence: {', '.join(f'{s:02d}' for s in missing)}")
+    return [vf.frame_name(seq, index)
+            for seq in sorted(set(sequences))
+            for index in range(len(available[seq]))]
+
+
 def frame_rows(data: Path, names: list[str]) -> list[dict]:
     """Frame dicts compatible with ``vf_cvat.build_bundle`` and ``vf_qa.render_frame``."""
     seqs = vf.list_sequences(data)

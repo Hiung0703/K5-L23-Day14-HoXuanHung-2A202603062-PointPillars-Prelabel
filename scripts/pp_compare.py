@@ -83,6 +83,8 @@ def main(argv=None) -> int:
     ap.add_argument("--tuned", required=True, help="cấu hình của bạn, ví dụ best_config.json")
     ap.add_argument("--base", help="cấu hình để so (mặc định: cấu hình gốc của model)")
     ap.add_argument("--out", required=True, help="thư mục ghi ảnh so sánh")
+    ap.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto",
+                    help="thiết bị suy luận (mặc định: auto, ưu tiên CUDA)")
     args = ap.parse_args(argv)
 
     from PIL import Image, ImageDraw
@@ -95,7 +97,8 @@ def main(argv=None) -> int:
     configs = {"gốc": load_config(args.base, []), "của bạn": load_config(args.tuned, [])}
     print("Tham số đã đổi:", "; ".join(changed_knobs(*configs.values())) or "(không có)")
 
-    det = Detector(configs["gốc"])
+    det = Detector(configs["gốc"], device=args.device)
+    print(f"device: {det.device}")
     preds: dict[str, dict[str, list[dict]]] = {}
     for label, cfg in configs.items():
         det.set_config(cfg)

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>PointPillars parameter sweep</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 2rem; color: #202124; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { border: 1px solid #d0d7de; padding: .45rem .6rem; text-align: right; }
+th { background: #f6f8fa; position: sticky; top: 0; }
+td:first-child, th:first-child { text-align: left; }
+tr.best { background: #dcfce7; font-weight: 700; }
+pre { background: #f6f8fa; padding: 1rem; overflow: auto; }
+.meta { color: #57606a; }
+</style></head><body>
+<h1>PointPillars parameter sweep</h1>
+<p class="meta">Device request: cuda · 15 configurations · 3 frames</p>
+<p><strong>Best cost: 0.6</strong> (the green row). Lower is better.</p>
+<table><thead><tr><th>score_thr</th><th>min_points</th><th>cost</th><th>delete</th><th>add</th><th>edit</th><th>s01f31</th><th>s02f14</th><th>s04f30</th></tr></thead><tbody><tr class="best"><td>0.4</td><td>5</td><td>0.6</td><td>2</td><td>0</td><td>0</td><td>0.6</td><td>0.0</td><td>0.0</td></tr><tr class="best"><td>0.4</td><td>10</td><td>0.6</td><td>2</td><td>0</td><td>0</td><td>0.6</td><td>0.0</td><td>0.0</td></tr><tr class=""><td>0.4</td><td>0</td><td>0.9</td><td>3</td><td>0</td><td>0</td><td>0.6</td><td>0.3</td><td>0.0</td></tr><tr class=""><td>0.3</td><td>10</td><td>4.5</td><td>15</td><td>0</td><td>0</td><td>2.7</td><td>1.5</td><td>0.3</td></tr><tr class=""><td>0.3</td><td>5</td><td>4.8</td><td>16</td><td>0</td><td>0</td><td>3.0</td><td>1.5</td><td>0.3</td></tr><tr class=""><td>0.3</td><td>0</td><td>5.1</td><td>17</td><td>0</td><td>0</td><td>3.0</td><td>1.8</td><td>0.3</td></tr><tr class=""><td>0.2</td><td>10</td><td>6.9</td><td>23</td><td>0</td><td>0</td><td>4.8</td><td>1.8</td><td>0.3</td></tr><tr class=""><td>0.5</td><td>0</td><td>7.0</td><td>0</td><td>7</td><td>0</td><td>3.0</td><td>3.0</td><td>1.0</td></tr><tr class=""><td>0.5</td><td>5</td><td>7.0</td><td>0</td><td>7</td><td>0</td><td>3.0</td><td>3.0</td><td>1.0</td></tr><tr class=""><td>0.5</td><td>10</td><td>7.0</td><td>0</td><td>7</td><td>0</td><td>3.0</td><td>3.0</td><td>1.0</td></tr><tr class=""><td>0.2</td><td>5</td><td>7.2</td><td>24</td><td>0</td><td>0</td><td>5.1</td><td>1.8</td><td>0.3</td></tr><tr class=""><td>0.1</td><td>10</td><td>7.5</td><td>25</td><td>0</td><td>0</td><td>5.4</td><td>1.8</td><td>0.3</td></tr><tr class=""><td>0.1</td><td>5</td><td>7.8</td><td>26</td><td>0</td><td>0</td><td>5.7</td><td>1.8</td><td>0.3</td></tr><tr class=""><td>0.2</td><td>0</td><td>8.4</td><td>28</td><td>0</td><td>0</td><td>5.7</td><td>2.1</td><td>0.6</td></tr><tr class=""><td>0.1</td><td>0</td><td>9.3</td><td>31</td><td>0</td><td>0</td><td>6.3</td><td>2.1</td><td>0.9</td></tr></tbody></table>
+<h2>Best configuration</h2><pre>{
+  &quot;voxel_size&quot;: 0.16,
+  &quot;intensity_mode&quot;: &quot;clip&quot;,
+  &quot;intensity_scale&quot;: 1.0,
+  &quot;ground_mode&quot;: &quot;fixed&quot;,
+  &quot;delta_z&quot;: 0.0,
+  &quot;passes&quot;: 4,
+  &quot;score_thr&quot;: 0.4,
+  &quot;thr_car&quot;: null,
+  &quot;thr_cyc&quot;: null,
+  &quot;thr_ped&quot;: null,
+  &quot;nms_thr&quot;: 0.01,
+  &quot;nms_pre&quot;: 100,
+  &quot;max_num&quot;: 50,
+  &quot;range_m&quot;: 50.0,
+  &quot;min_points&quot;: 5,
+  &quot;merge_nms_thr&quot;: 0.1,
+  &quot;size_pad_m&quot;: 0.1,
+  &quot;truck_l_min&quot;: 5.6,
+  &quot;truck_h_min&quot;: 2.4,
+  &quot;bus_l_min&quot;: 9.0,
+  &quot;bus_h_min&quot;: 2.8,
+  &quot;extra&quot;: {}
+}</pre>
+</body></html>

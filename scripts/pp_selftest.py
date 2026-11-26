@@ -27,6 +27,7 @@ def main() -> int:
     vf_common.configure_utf8_stdio()
     ap = argparse.ArgumentParser()
     ap.add_argument("--data")
+    ap.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
     args = ap.parse_args()
     import numpy as np
     import torch
@@ -50,7 +51,8 @@ def main() -> int:
     expect = (8 * (math.sqrt(2) - 1)) / (8 - 8 * (math.sqrt(2) - 1))
     ok &= check("rotated IoU", abs(bev_iou(a, b) - expect) < 1e-6, f"{bev_iou(a, b):.4f}")
     start = time.time()
-    det = Detector(Config())
+    det = Detector(Config(), device=args.device)
+    ok &= check("device", True, det.device)
     ok &= check("model + weights", True, f"{time.time() - start:.1f}s")
     if args.data:
         from scripts import vf_d14

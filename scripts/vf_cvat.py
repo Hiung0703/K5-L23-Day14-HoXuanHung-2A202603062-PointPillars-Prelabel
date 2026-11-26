@@ -357,8 +357,15 @@ def cmd_prelabel(args) -> int:
 
     student = vf.normalize_student(args.student)
     name = d14_task_name(student, args.task)
-    frames_file = Path(args.frames or d14_dir(student) / f"frames_{args.task}.txt")
-    names = vf_d14.read_frame_list(str(frames_file))
+    if sum(bool(value) for value in (args.all_data, args.frames, args.sequence)) > 1:
+        raise SystemExit("Chỉ dùng một trong --all-data, --sequence hoặc --frames.")
+    if args.all_data:
+        names = vf_d14.all_frame_names(Path(args.data))
+    elif args.sequence:
+        names = vf_d14.sequence_frame_names(Path(args.data), args.sequence)
+    else:
+        frames_file = Path(args.frames or d14_dir(student) / f"frames_{args.task}.txt")
+        names = vf_d14.read_frame_list(str(frames_file))
     rows = vf_d14.frame_rows(Path(args.data), names)
     prediction = json.loads(Path(args.boxes).read_text(encoding="utf-8-sig")) if args.boxes else None
     boxes = prediction["frames"] if prediction is not None else {}
@@ -534,6 +541,10 @@ def main(argv=None) -> int:
     pre.add_argument("--data", required=True)
     pre.add_argument("--boxes", help="JSON từ scripts/pp_prelabel.py --out (bỏ trống = task rỗng)")
     pre.add_argument("--frames", help="mặc định d14_<ID>/frames_<task>.txt")
+    pre.add_argument("--all-data", action="store_true",
+                     help="task thử nghiệm gồm toàn bộ frame trong Data-VF, bỏ qua seed")
+    pre.add_argument("--sequence", action="append", type=int, metavar="N",
+                     help="task thử nghiệm gồm toàn bộ frame của sequence N")
     for a in ("--host", "--user", "--org", "--bundle-out"):
         pre.add_argument(a)
     pre.add_argument("--dry-run", action="store_true")

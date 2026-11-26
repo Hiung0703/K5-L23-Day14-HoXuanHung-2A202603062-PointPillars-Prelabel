@@ -102,11 +102,22 @@ def _rot(xy: np.ndarray, a: float) -> np.ndarray:
 
 # ------------------------------------------------------------ inference
 
+def resolve_device(device: str = "auto") -> str:
+    """Resolve the requested inference device and fail clearly when unavailable."""
+    if device == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    if device not in {"cpu", "cuda"}:
+        raise ValueError(f"device must be 'auto', 'cpu', or 'cuda', got {device!r}")
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested, but torch.cuda.is_available() is False")
+    return device
+
+
 class Detector:
-    def __init__(self, cfg: Config | None = None, device: str = "cpu"):
+    def __init__(self, cfg: Config | None = None, device: str = "auto"):
         self.cfg = cfg or Config()
-        self.device = device
-        self.model = upstream.load_model(self.cfg.voxel_size, device)
+        self.device = resolve_device(device)
+        self.model = upstream.load_model(self.cfg.voxel_size, self.device)
         self._sync()
 
     def _sync(self):

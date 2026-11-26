@@ -138,21 +138,34 @@ def main(argv=None) -> int:
     vf.configure_utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, help="thư mục Data-VF (đã tải ở Day 13)")
-    ap.add_argument("--frames", required=True, help="file danh sách frame hoặc s02f07,s03f15")
+    frame_group = ap.add_mutually_exclusive_group(required=True)
+    frame_group.add_argument("--frames", help="file danh sách frame hoặc s02f07,s03f15")
+    frame_group.add_argument("--all-data", action="store_true",
+                            help="chạy tất cả frame trong Data-VF (thử nghiệm, bỏ qua seed)")
+    frame_group.add_argument("--sequence", action="append", type=int, metavar="N",
+                             help="chạy toàn bộ frame của sequence N, ví dụ --sequence 1")
     ap.add_argument("--config", help="file JSON cấu hình (mặc định: cấu hình gốc của model)")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                     help="ghi đè 1 tham số, ví dụ --set score_thr=0.3 (lặp được)")
     ap.add_argument("--out", help="ghi box ra JSON (đưa vào scripts/vf_cvat.py prelabel)")
     ap.add_argument("--gt", help="ref_*.json hoặc thư mục nhãn để tính chi phí sửa")
     ap.add_argument("--plot", help="thư mục ghi ảnh 7 camera + BEV cho từng frame")
+    ap.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto",
+                    help="thiết bị suy luận (mặc định: auto, ưu tiên CUDA)")
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config, args.set)
     data = Path(args.data)
-    names = vf_d14.read_frame_list(args.frames)
+    if args.all_data:
+        names = vf_d14.all_frame_names(data)
+    elif args.sequence:
+        names = vf_d14.sequence_frame_names(data, args.sequence)
+    else:
+        names = vf_d14.read_frame_list(args.frames)
     rows = vf_d14.frame_rows(data, names)
     gt = vf_d14.load_reference(args.gt, data, names, require_all=True) if args.gt else {}
-    det = Detector(cfg)
+    det = Detector(cfg, device=args.device)
+    print(f"device: {det.device}")
     results, total = {}, Counter()
     print(f"{'frame':8} {'box':>4}  lớp")
     for row in rows:
